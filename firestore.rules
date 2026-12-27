@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// Tout ce qui n'est pas autorisé ici est refusé.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Les collections utilisées par les blocs. Nouveau bloc = un nom à ajouter ici.
+    function blocConnu(bloc) {
+      return bloc in ['courses', 'travaux', 'guides', 'notes'];
+    }
+
+    function moi() {
+      return request.auth.token.email;
+    }
+
+    function estMembre(email) {
+      return exists(/databases/$(database)/documents/membres/$(email));
+    }
+
+    // Connecté, adresse vérifiée, et présent dans la collection « membres ».
+    function membre() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && estMembre(moi());
+    }
+
+    // « acces » : 1 ou 2 adresses, dont la mienne, toutes membres.
+    function accesValide(d) {
+      return d.acces is list
+        && d.acces.size() >= 1 && d.acces.size() <= 2
+        && moi() in d.acces
+        && estMembre(d.acces[0])
+        && estMembre(d.acces[d.acces.size() - 1]);
+    }
+
+    // La liste des membres se gère uniquement dans la console Firebase.
+    match /membres/{email} {
+      allow read: if membre();
+      allow write: if false;
+    }
+
+    match /{bloc}/{id} {
+      allow read: if blocConnu(bloc) && membre() && moi() in resource.data.acces;
+
+      allow create: if blocConnu(bloc) && membre()
+        && request.resource.data.auteur == moi()
+        && accesValide(request.resource.data);
+
+      // Seul l'auteur peut changer qui voit l'élément.
+      allow update: if blocConnu(bloc) && membre()
+        && moi() in resource.data.acces
+        && request.resource.data.auteur == resource.data.auteur
+        && (request.resource.data.acces == resource.data.acces
+            || (resource.data.auteur == moi() && accesValide(request.resource.data)));
+
+      allow delete: if blocConnu(bloc) && membre() && moi() in resource.data.acces;
+    }
+  }
+}

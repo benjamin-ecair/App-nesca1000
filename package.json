@@ -1,0 +1,13 @@
+{
+  "name": "app-nesca1000",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npx firebase-tools@15.40.0 emulators:exec --only firestore --project demo-nesca \"node --test\"",
+    "essai": "npx firebase-tools@15.40.0 emulators:start --project demo-nesca"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1"
+  }
+}
