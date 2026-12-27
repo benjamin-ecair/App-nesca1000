@@ -1,0 +1,17 @@
+name: Publier sur Firebase Hosting
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_APPLI_NESCA1000 }}
+          channelId: live
+          projectId: appli-nesca1000
