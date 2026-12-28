@@ -94,12 +94,16 @@ test('entraînements : le même document d’agenda se complète sans conflit, l
   if (d.data().heurePerso !== '18:30') throw new Error("l'heure choisie a été perdue");
   await assertFails(getDoc(doc(base(X), 'entrainements', 'agenda_1')));
 });
-test('raccourcis : partagés visibles par les deux, privés par leur auteur seulement', async () => {
-  await assertSucceeds(setDoc(doc(base(A), 'raccourcis', 'commun'), element(A, [A, B])));
-  await assertSucceeds(setDoc(doc(base(A), 'raccourcis', 'prive'), element(A, [A])));
-  await assertSucceeds(getDoc(doc(base(B), 'raccourcis', 'commun')));
-  await assertFails(getDoc(doc(base(B), 'raccourcis', 'prive')));
-  await assertFails(getDoc(doc(base(X), 'raccourcis', 'commun')));
+test('événements : partagés visibles par les deux, privés par leur auteur seulement', async () => {
+  await assertSucceeds(setDoc(doc(base(A), 'evenements', 'commun'), element(A, [A, B])));
+  await assertSucceeds(setDoc(doc(base(A), 'evenements', 'prive'), element(A, [A])));
+  await assertSucceeds(getDoc(doc(base(B), 'evenements', 'commun')));
+  await assertFails(getDoc(doc(base(B), 'evenements', 'prive')));
+  await assertFails(getDoc(doc(base(X), 'evenements', 'commun')));
+  // Les couleurs sont réglables par les deux, sur le même document.
+  await assertSucceeds(setDoc(doc(base(A), 'evenements', 'reglages'), { ...element(A, [A, B]), types: { rdv: { couleur: '#000000' } } }));
+  await assertSucceeds(updateDoc(doc(base(B), 'evenements', 'reglages'), { 'types.rdv.couleur': '#ffffff' }));
+  await assertFails(getDoc(doc(base(A), 'raccourcis', 'ancien')));
 });
 test('liste des membres non modifiable, collections inconnues refusées', async () => {
   const db = base(A);

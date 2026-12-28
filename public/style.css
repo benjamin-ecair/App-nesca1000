@@ -13,7 +13,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
 input:not([type=checkbox]), select, textarea { width: 100%; min-height: 46px; padding: 10px 14px; background: #fff; border: 1px solid var(--trait); border-radius: 12px; }
-input[type=date] { -webkit-appearance: none; appearance: none; }
+input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; }
 textarea { min-height: 9rem; resize: vertical; }
 .icone { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -76,6 +76,8 @@ textarea { min-height: 9rem; resize: vertical; }
 .tete .numero { color: var(--encre); font-size: .85rem; }
 .tete.aujourdhui .numero { background: var(--bleu); color: #fff; font-weight: 600; }
 .heure-libre { font-size: .6rem; line-height: 1.2; color: var(--gris); padding: 5px 2px; text-align: center; border-top: 1px solid var(--trait); }
+.longs { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px 0; padding: 3px 0; border: solid var(--trait); border-width: 1px 0 0 1px; }
+.longs .seance { min-height: 24px; white-space: nowrap; padding: 3px 5px; }
 .libre { display: grid; gap: 2px; align-content: start; padding: 3px 1px; border: solid var(--trait); border-width: 1px 0 0 1px; }
 .heures, .colonne { position: relative; height: calc(var(--n) * var(--heure)); border-top: 1px solid var(--trait); }
 .heures span { display: block; height: var(--heure); padding: 1px 3px 0 0; text-align: right; font-size: .66rem; line-height: 1; color: var(--gris); }
@@ -100,11 +102,19 @@ textarea { min-height: 9rem; resize: vertical; }
 .barre.moi { background: #CFDEFA; color: #0E3F9E; }
 .barre.autre { background: #FBD0E1; color: #8A1A4B; }
 .barre.ensemble { background: linear-gradient(90deg, #CFDEFA, #FBD0E1); color: var(--encre); }
+.barre.suite { margin-left: -4px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.barre.suivie { margin-right: -3px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .barre.faite { opacity: .5; }
 .reste { font-size: .65rem; color: var(--gris); text-align: center; }
 .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--gris); }
 .legende span { display: flex; align-items: center; gap: 6px; }
 .legende .barre { width: 18px; height: 12px; }
+.point { flex: none; width: 14px; height: 14px; border-radius: 50%; margin: 0 6px 0 16px; }
+.type { gap: 8px; padding: 8px 4px 8px 12px; }
+.type input:not([type=color]) { flex: 1; min-width: 0; }
+.type input[type=color] { flex: none; width: 50px; padding: 5px; }
+textarea.court { min-height: 5rem; }
+a.secondaire { text-align: center; text-decoration: none; }
 .fleche { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; color: var(--bleu); }
 .jour header { display: flex; justify-content: space-between; align-items: center; }
 .jour h2 { margin-bottom: 0; }
@@ -122,10 +132,6 @@ textarea { min-height: 9rem; resize: vertical; }
 .ressenti input:checked + span { background: var(--rose-pale); border-color: var(--rose); }
 .ressenti input:focus-visible + span { outline: 3px solid var(--rose); }
 
-.applis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.appli { display: grid; justify-items: center; gap: 4px; padding: 20px 10px; text-align: center; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--trait); border-radius: 16px; }
-.appli:active { background: var(--rose-pale); border-color: var(--rose); }
-.appli .rond { width: 56px; height: 56px; margin-bottom: 6px; }
 
 .carte { display: grid; gap: 8px; text-align: left; width: 100%; padding: 16px; background: #fff; border: 1px solid var(--trait); border-radius: 16px; }
 .carte p { white-space: pre-line; overflow-wrap: anywhere; color: var(--gris); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

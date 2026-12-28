@@ -22,11 +22,7 @@ const TRACES = {
   travaux: 'M14 6a4 4 0 0 1 5-3l-2.5 2.5 2 2L21 5a4 4 0 0 1-5.5 5L8 17.5A2 2 0 0 1 5 14.5L13 8',
   entrainement: 'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',
   guides: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14',
-  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4Z',
-  aspirateur: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 17h8',
-  climat: 'M3 5h18v7H3ZM6 9h8M7 16v3M12 16v4M17 16v3',
-  banque: 'M3 9l9-5 9 5ZM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18',
-  portier: 'M7 3h10v18H7ZM12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM10 14h4M12 17.5h.01',
+  calendrier: 'M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2',
   notes: 'M6 3h9l4 4v14H6ZM9 11h7M9 15h7',
 };
 export function icone(nom) {
