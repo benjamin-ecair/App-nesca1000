@@ -15,6 +15,23 @@ function enTexte(html) {
   return page.body.textContent.trim();
 }
 
+// Durée en minutes : « 1h15 », « 1h 15min », « 4h00' », « 01:15:00 », « 75 min », « 45' ». 0 si le texte n'en donne pas.
+const DUREE = String.raw`(?:(\d{1,2}):(\d{2})(?::\d{2})?|(\d{1,2}) ?h(?:eures?)? ?(\d{2})?(?: ?(?:min(?:utes?)?|mn|'|’))?|(\d{1,3}) ?(?:min(?:utes?)?|mn|'|’))(?![\w:])`;
+function enMinutes(m) {
+  if (!m) return 0;
+  const [texte, a, b, h, min, seules] = [m.at(0), ...m.slice(-5)];
+  // « 45:00 » compte des minutes et des secondes, « 1:15 » des heures et des minutes.
+  if (a) return !/\d:\d\d:\d/.test(texte) && Number(a) >= 10 ? Number(a) : Number(a) * 60 + Number(b);
+  return h ? Number(h) * 60 + Number(min || 0) : Number(seules);
+}
+// Dans le commentaire, seule une durée annoncée (« Durée : … ») ou seule sur sa ligne compte :
+// les autres sont souvent des répétitions ou des récupérations. Dans le titre, seulement « 1h30 ».
+export function dureeEcrite(titre, detail) {
+  return enMinutes(detail.match(new RegExp(String.raw`(?:dur[ée]e|duration|temps)(?! de r)[^\d\n]{0,25}\n?\s*${DUREE}`, 'i')))
+    || enMinutes(detail.match(new RegExp(String.raw`^[^\p{L}\d\n]*${DUREE}[ .]*$`, 'imu')))
+    || enMinutes(titre.match(/(?<![\w:,.*])()()(\d{1,2})h(\d{2})?()(?!\w)/i));
+}
+
 export async function lireProgramme(du, au) {
   const adresse = `${localStorage.getItem(LIEN)}?${new URLSearchParams({ du, au })}`;
   let r;
@@ -27,13 +44,13 @@ export async function lireProgramme(du, au) {
   }
   if (!Array.isArray(r.seances)) throw new Error(`Agenda : ${r.erreur || 'réponse inattendue'}`);
   localStorage.setItem(DERNIERE, Date.now());
-  return r.seances.filter((s) => s.date >= du && s.date <= au).map((s) => ({
+  return r.seances.filter((s) => s.date >= du && s.date <= au).map((s) => ({ ...s, detail: enTexte(s.detail) })).map((s) => ({
     id: `agenda_${s.id.replace(/[^\w-]/g, '_')}`,
     source: 'agenda',
     titre: s.titre || 'Entraînement',
     date: s.date,
     heure: s.heure,
-    duree: s.duree,
-    detail: enTexte(s.detail),
+    duree: dureeEcrite(s.titre, s.detail) || s.duree,
+    detail: s.detail,
   }));
 }

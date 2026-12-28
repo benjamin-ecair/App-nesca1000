@@ -18,6 +18,14 @@ const dureeLisible = (min) => (!min ? '' : min < 60 ? `${min} min` : `${Math.flo
 const cle = (email) => email.replace(/\./g, '_');
 
 const heure = (e) => e.heurePerso || e.heure || '';
+const duree = (e) => e.dureePerso || e.duree || 0;
+const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+const apres = (hhmm, min) => {
+  const t = (minutes(hhmm) + min) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+};
+// « 07:15 – 08:30 », ou seulement le début si la durée est inconnue.
+const horaire = (e) => (heure(e) && duree(e) ? `${heure(e)} – ${apres(heure(e), duree(e))}` : heure(e));
 const parHeure = (a, b) => (heure(a) || '99').localeCompare(heure(b) || '99');
 
 function monter(el, { collection, moi, membres }) {
@@ -54,28 +62,45 @@ function monter(el, { collection, moi, membres }) {
     return `${HUMEURS[n - 1]} ${n}/10${e.pour.length > 1 ? ` ${prenom(p)}` : ''}`;
   });
 
+  // Début, fin et durée se tiennent à jour entre eux. Seuls le début et la durée sont enregistrés.
+  function champsHoraires(nomDebut, nomDuree, libelle, debutSaisi, dureeSaisie, parDefaut = '') {
+    const de = h('input', { type: 'time', name: nomDebut, value: debutSaisi || '' });
+    const a = h('input', { type: 'time' });
+    const min = h('input', { type: 'number', name: nomDuree, min: 0, max: 1440, inputmode: 'numeric', value: dureeSaisie || '' });
+    const depart = () => de.value || parDefaut;
+    const suivre = () => {
+      a.disabled = !depart();
+      a.value = depart() && Number(min.value) ? apres(depart(), Number(min.value)) : '';
+    };
+    de.oninput = min.oninput = suivre;
+    a.oninput = () => { min.value = a.value ? (minutes(a.value) - minutes(depart()) + 1440) % 1440 || '' : ''; };
+    suivre();
+    return [h('div', { class: 'deux' }, champ(libelle, de), champ('Heure de fin', a)), champ('Durée (minutes)', min)];
+  }
+
   function editer(e, date) {
     const deAgenda = e?.source === 'agenda';
     const pourDepart = e ? (e.pour.length > 1 ? 'tous' : e.pour[0]) : vue === 'tous' ? moi : vue;
     const champs = deAgenda ? [
       h('p', { class: 'discret' }, [ecrire(e.date, { weekday: 'long', day: 'numeric', month: 'long' }), dureeLisible(e.duree)].filter(Boolean).join(' · ')),
       e.detail && h('p', { class: 'programme' }, e.detail),
-      champ('Mon heure de début', h('input', { type: 'time', name: 'heurePerso', value: e.heurePerso || '' })),
-      h('p', { class: 'discret' }, `Dans l’agenda : ${e.heure || 'pas d’heure'}. Votre heure la remplace ici, sans modifier l’agenda. Videz le champ pour y revenir.`),
+      champsHoraires('heurePerso', 'dureePerso', 'Mon heure de début', e.heurePerso, duree(e), e.heure),
+      h('p', { class: 'discret' }, `Dans l’agenda : ${e.heure || 'pas d’heure'}, ${dureeLisible(e.duree) || 'pas de durée'}. Vos choix les remplacent ici, sans modifier l’agenda. Videz un champ pour y revenir.`),
     ] : [
       champ('Activité', h('input', { name: 'titre', value: e?.titre || '', required: true, list: 'activites', autocomplete: 'off' })),
       h('datalist', { id: 'activites' }, ACTIVITES.map((a) => h('option', { value: a }))),
       champ('Pour', choix('pour', [...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Les 2']], pourDepart)),
       champ('Date', h('input', { type: 'date', name: 'date', value: e?.date || date, required: true })),
-      h('div', { class: 'deux' },
-        champ('Heure de début', h('input', { type: 'time', name: 'heure', value: e?.heure || '' })),
-        champ('Durée (minutes)', h('input', { type: 'number', name: 'duree', min: 0, max: 1440, inputmode: 'numeric', value: e?.duree || '' }))),
+      champsHoraires('heure', 'duree', 'Heure de début', e?.heure, e?.duree),
       champ('Détails', h('textarea', { name: 'detail', value: e?.detail || '' })),
     ];
     if (e?.pour.includes(moi)) champs.push(choixRessenti(e));
 
-    formulaire(deAgenda ? e.titre : e ? 'Entraînement' : 'Nouvel entraînement', champs.filter(Boolean), ({ ressenti, pour, ...v }) => {
-      if (!deAgenda) {
+    formulaire(deAgenda ? e.titre : e ? 'Entraînement' : 'Nouvel entraînement', champs.flat().filter(Boolean), ({ ressenti, pour, ...v }) => {
+      if (deAgenda) {
+        // Une durée identique à celle de l'agenda continue de le suivre.
+        v.dureePerso = Number(v.dureePerso) === e.duree ? 0 : Number(v.dureePerso) || 0;
+      } else {
         v.duree = Number(v.duree) || 0;
         v.pour = pour === 'tous' ? personnes.map((p) => p.email) : [pour];
       }
@@ -144,10 +169,10 @@ function monter(el, { collection, moi, membres }) {
   // --- Affichage ---
   const rangee = (e) => {
     const li = ligne({
-      fait: e.fait, titre: [heure(e), e.titre].filter(Boolean).join(' · '),
+      fait: e.fait, titre: [horaire(e), e.titre].filter(Boolean).join(' · '),
       details: [
         vue === 'tous' && h('span', { class: 'pastille' + (e.pour.length === 1 && e.pour[0] !== moi ? ' autre' : '') }, e.pour.length > 1 ? 'Ensemble' : prenom(e.pour[0])),
-        [dureeLisible(e.duree), e.source === 'agenda' && 'Agenda', ...avis(e)].filter(Boolean).join(' · '),
+        [dureeLisible(duree(e)), e.source === 'agenda' && 'Agenda', ...avis(e)].filter(Boolean).join(' · '),
       ],
       cocher: (fait) => col.modifier(e.id, { fait }), ouvrir: () => editer(e),
     });
@@ -204,12 +229,11 @@ function monter(el, { collection, moi, membres }) {
   }
 
   // Semaine en grille : une colonne par jour, chaque séance placée à son heure.
-  const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
   // Séances qui se chevauchent : côte à côte dans la colonne.
   function placer(seances) {
     const places = seances.map((e) => {
       const de = minutes(heure(e));
-      return { e, de, a: Math.min(de + Math.max(e.duree || 60, 30), 1440) };
+      return { e, de, a: Math.min(de + Math.max(duree(e) || 60, 30), 1440) };
     });
     let groupe = [], fin = -1;
     const clore = () => { const n = Math.max(0, ...groupe.map((x) => x.rang + 1)); groupe.forEach((x) => { x.sur = n; }); groupe = []; };
@@ -236,7 +260,7 @@ function monter(el, { collection, moi, membres }) {
     const a = Math.max(21, ...toutes.map((x) => Math.ceil(x.a / 60)));
     const bloc = (e, style, serre) => h('button', {
       type: 'button', class: `seance ${couleur(e)}${e.fait ? ' faite' : ''}${serre ? ' serree' : ''}`, style,
-      'aria-label': [ecrire(e.date, { weekday: 'long', day: 'numeric' }), heure(e) || 'sans heure', e.titre, e.pour.map(prenom).join(' et ')].join(', '),
+      'aria-label': [ecrire(e.date, { weekday: 'long', day: 'numeric' }), horaire(e) || 'sans heure', e.titre, e.pour.map(prenom).join(' et ')].join(', '),
       onclick: () => editer(e),
     }, e.titre);
     const marque = (date) => (date === aujourdhui ? ' aujourdhui' : '');
@@ -263,7 +287,7 @@ function monter(el, { collection, moi, membres }) {
       : passes.reduce((m, e) => m.set(lundi(e.date), [...(m.get(lundi(e.date)) || []), e]), new Map());
     return [...parSemaine].sort(([a], [b]) => b.localeCompare(a)).map(([l, seances]) => {
       const faits = seances.filter((e) => e.fait);
-      const resume = [`${faits.length} sur ${seances.length} fait`, dureeLisible(faits.reduce((t, e) => t + (e.duree || 0), 0))].filter(Boolean).join(' · ');
+      const resume = [`${faits.length} sur ${seances.length} fait`, dureeLisible(faits.reduce((t, e) => t + duree(e), 0))].filter(Boolean).join(' · ');
       return h('section', { class: 'groupe' }, h('h2', {}, `Semaine du ${semaine(l)}`), h('p', { class: 'discret resume' }, resume),
         h('ul', {}, seances.sort((a, b) => b.date.localeCompare(a.date) || parHeure(a, b)).map((e) => {
           const li = rangee(e);
