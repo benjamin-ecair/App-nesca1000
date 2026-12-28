@@ -67,6 +67,26 @@ textarea { min-height: 9rem; resize: vertical; }
 
 .semaine { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .semaine .dates { flex: 1; min-height: 44px; padding: 4px; font-weight: 600; font-size: .95rem; }
+.semaine[hidden] { display: none; }
+.bascule { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: var(--bleu-pale); }
+.bascule button { min-height: 40px; border-radius: 10px; font-size: .92rem; color: var(--gris); }
+.bascule button[aria-pressed=true] { background: #fff; color: var(--bleu); font-weight: 600; }
+.calendrier { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--trait); border: 1px solid var(--trait); border-radius: 16px; overflow: hidden; }
+.entete-jour { background: #fff; text-align: center; font-size: .78rem; color: var(--gris); padding: 6px 0; }
+.case-jour { min-height: 74px; padding: 4px 3px; background: #fff; display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; }
+.case-jour.hors-mois { background: var(--fond); }
+.hors-mois .numero { opacity: .55; }
+.numero { align-self: center; min-width: 22px; font-size: .78rem; line-height: 22px; text-align: center; border-radius: 11px; }
+.case-jour.aujourdhui .numero { background: var(--bleu); color: #fff; font-weight: 600; }
+.barre { border-radius: 4px; padding: 0 3px; font-size: .65rem; line-height: 16px; height: 16px; white-space: nowrap; overflow: hidden; }
+.barre.moi { background: #CFDEFA; color: #0E3F9E; }
+.barre.autre { background: #FBD0E1; color: #8A1A4B; }
+.barre.ensemble { background: linear-gradient(90deg, #CFDEFA, #FBD0E1); color: var(--encre); }
+.barre.faite { opacity: .5; }
+.reste { font-size: .65rem; color: var(--gris); text-align: center; }
+.legende { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--gris); }
+.legende span { display: flex; align-items: center; gap: 6px; }
+.legende .barre { width: 18px; height: 12px; }
 .fleche { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; color: var(--bleu); }
 .jour header { display: flex; justify-content: space-between; align-items: center; }
 .jour h2 { margin-bottom: 0; }
