@@ -22,7 +22,8 @@ const parHeure = (a, b) => (heure(a) || '99').localeCompare(heure(b) || '99');
 
 function monter(el, { collection, moi, membres }) {
   const col = collection('entrainements');
-  const personnes = [...membres].sort((a, b) => (b.email === moi) - (a.email === moi));
+  // Même ordre sur les deux téléphones.
+  const personnes = [...membres].sort((a, b) => a.prenom.localeCompare(b.prenom));
   const prenom = (email) => membres.find((m) => m.email === email)?.prenom || email;
   let tous = [];
   let charge = false;
@@ -61,7 +62,7 @@ function monter(el, { collection, moi, membres }) {
     ] : [
       champ('Activité', h('input', { name: 'titre', value: e?.titre || '', required: true, list: 'activites', autocomplete: 'off' })),
       h('datalist', { id: 'activites' }, ACTIVITES.map((a) => h('option', { value: a }))),
-      champ('Pour', choix('pour', [...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Tous les deux']], pourDepart)),
+      champ('Pour', choix('pour', [...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Les 2']], pourDepart)),
       champ('Date', h('input', { type: 'date', name: 'date', value: e?.date || date, required: true })),
       h('div', { class: 'deux' },
         champ('Heure de début', h('input', { type: 'time', name: 'heure', value: e?.heure || '' })),
@@ -183,7 +184,7 @@ function monter(el, { collection, moi, membres }) {
 
   function afficher() {
     const puce = (texte, enfonce, onclick) => h('button', { type: 'button', class: 'puce', 'aria-pressed': String(enfonce), onclick }, texte);
-    qui.replaceChildren(...[...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Tous les deux']].map(([v, t]) =>
+    qui.replaceChildren(...[...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Les 2']].map(([v, t]) =>
       puce(t, vue === v, () => { vue = v; localStorage.setItem(VUE, v); afficher(); })));
     const actuelle = lundi(jour(new Date()));
     const aller = (n) => () => { debut = plus(debut, n); afficher(); };
