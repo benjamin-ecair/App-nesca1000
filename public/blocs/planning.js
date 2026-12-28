@@ -29,14 +29,19 @@ export const navigation = (periode, texte, aller) => {
 };
 
 // Les deux vues reçoivent des éléments déjà triés :
-// { date, fin (dernier jour), debut ('HH:MM' ou ''), duree (minutes), titre, etiquette, classe, style, ouvrir }
+// { date, fin (dernier jour), debut et arret ('HH:MM' ou ''), duree (minutes, si un seul jour), titre, etiquette, classe, style, ouvrir }
 
 // Éléments qui se chevauchent : côte à côte dans la colonne.
-function placer(elements) {
+function placer(elements, date) {
   const places = elements.map((e) => {
-    const de = minutes(e.debut);
-    return { e, de, a: Math.min(de + Math.max(e.duree || 60, 30), 1440) };
-  });
+    // Sur plusieurs jours : du début à minuit, puis des jours entiers, puis jusqu'à l'heure de fin.
+    const suite = e.date < date, suivie = e.fin > date;
+    const de = suite ? 0 : minutes(e.debut);
+    const a = suivie ? 1440 : suite ? (e.arret ? minutes(e.arret) : 1440) : de + Math.max(e.duree || 60, 30);
+    // Les heures ne sont écrites que si l'élément donne son heure d'arrêt (« arret »), même vide.
+    const heures = e.arret === undefined ? '' : [!suite && e.debut, !suivie && e.arret].filter(Boolean).join(' – ');
+    return { e, de, a: Math.min(a, 1440), suite, suivie, heures: suite && heures ? `→ ${heures}` : heures };
+  }).filter((x) => x.a > x.de).sort((x, y) => x.de - y.de);
   let groupe = [], fin = -1;
   const clore = () => { const n = Math.max(0, ...groupe.map((x) => x.rang + 1)); groupe.forEach((x) => { x.sur = n; }); groupe = []; };
   for (const x of places) {
@@ -51,22 +56,27 @@ function placer(elements) {
   return places;
 }
 
-// Une colonne par jour, chaque élément à son heure. En haut : ceux de plusieurs jours, puis ceux sans heure.
+// Une colonne par jour, chaque élément à son heure. En haut : ceux sans heure, sur plusieurs jours puis sur un seul.
 export function vueSemaine({ debut, elements, surJour, sansHeure }) {
   const aujourdhui = jour(new Date());
   const dates = Array.from({ length: 7 }, (_, i) => plus(debut, i));
-  const longs = elements.filter((e) => e.fin > e.date && e.date <= dates[6] && e.fin >= dates[0]);
+  const longs = elements.filter((e) => !e.debut && e.fin > e.date && e.date <= dates[6] && e.fin >= dates[0]);
   const jours = dates.map((date) => {
-    const duJour = elements.filter((e) => e.date === date && e.fin === date);
-    return { date, libres: duJour.filter((e) => !e.debut), places: placer(duJour.filter((e) => e.debut)) };
+    return {
+      date,
+      libres: elements.filter((e) => !e.debut && e.date === date && e.fin === date),
+      places: placer(elements.filter((e) => e.debut && e.date <= date && e.fin >= date), date),
+    };
   });
   const toutes = jours.flatMap((j) => j.places);
-  const de = Math.min(7, ...toutes.map((x) => Math.floor(x.de / 60)));
-  const a = Math.max(21, ...toutes.map((x) => Math.ceil(x.a / 60)));
-  const bloc = (e, style = '', serre) => h('button', {
+  // La grille s'agrandit pour montrer les vrais débuts et fins, pas les nuits d'un long week-end.
+  const bouts = toutes.filter((x) => !x.suite || !x.suivie);
+  const de = Math.min(7, ...bouts.map((x) => Math.floor((x.suite ? Math.max(x.a - 30, 0) : x.de) / 60)));
+  const a = Math.max(21, ...bouts.map((x) => Math.ceil((x.suivie ? Math.min(x.de + 30, 1440) : x.a) / 60)));
+  const bloc = (e, style = '', serre, heures) => h('button', {
     type: 'button', class: `seance ${e.classe || ''}${serre ? ' serree' : ''}`, style: `${e.style || ''};${style}`,
     'aria-label': e.etiquette, onclick: e.ouvrir,
-  }, e.titre);
+  }, e.titre, heures && h('small', {}, heures));
   const colonnes = (e) => {
     const du = dates.findIndex((d) => d >= e.date);
     return `grid-column:${du + 1} / span ${dates.filter((d) => d >= e.date && d <= e.fin).length}`;
@@ -80,8 +90,10 @@ export function vueSemaine({ debut, elements, surJour, sansHeure }) {
     jours.some((j) => j.libres.length) && [h('span', { class: 'heure-libre' }, sansHeure),
       jours.map((j) => h('div', { class: 'libre' + marque(j.date) }, j.libres.map((e) => bloc(e))))],
     h('div', { class: 'heures', style: `--n:${a - de}` }, Array.from({ length: a - de }, (_, i) => h('span', {}, `${de + i}h`))),
-    jours.map((j) => h('div', { class: 'colonne' + marque(j.date), style: `--n:${a - de}` }, j.places.map((x) =>
-      bloc(x.e, `--de:${(x.de - de * 60) / 60};--duree:${(x.a - x.de) / 60};left:${(100 * x.rang) / x.sur}%;width:${100 / x.sur}%`, x.sur > 1)))));
+    jours.map((j) => h('div', { class: 'colonne' + marque(j.date), style: `--n:${a - de}` }, j.places.map((x) => {
+      const haut = Math.max(x.de, de * 60), bas = Math.min(x.a, a * 60);
+      return bloc(x.e, `--de:${(haut - de * 60) / 60};--duree:${(bas - haut) / 60};left:${(100 * x.rang) / x.sur}%;width:${100 / x.sur}%`, x.sur > 1, x.heures);
+    }))));
 }
 
 // Mois entier : une barre par élément, sans détail.

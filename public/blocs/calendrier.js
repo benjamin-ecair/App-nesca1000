@@ -149,7 +149,7 @@ function monter(el, { collection, moi, autre, membres }) {
   const visibles = () => tous.filter((e) => vue === 'tous' || e.pour.includes(vue)).sort(ordre);
   const teinte = (couleur) => `background:${couleur};color:${encre(couleur)}`;
   const versPlanning = (e) => ({
-    date: e.date, fin: e.fin, debut: e.heure, titre: e.titre, style: teinte(typeDe(e).couleur),
+    date: e.date, fin: e.fin, debut: e.heure, arret: e.heureFin || '', titre: e.titre, style: teinte(typeDe(e).couleur),
     duree: e.heure && e.heureFin && e.fin === e.date ? minutes(e.heureFin) - minutes(e.heure) : 0,
     etiquette: [e.titre, quand(e), e.lieu, typeDe(e).nom].filter(Boolean).join(', '),
     ouvrir: () => editer(e),

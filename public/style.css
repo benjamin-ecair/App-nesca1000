@@ -85,7 +85,8 @@ textarea { min-height: 9rem; resize: vertical; }
 .colonne.aujourdhui, .libre.aujourdhui { background-color: #F3F7FF; }
 .seance { min-width: 0; padding: 2px 3px; border-radius: 5px; font-size: .66rem; line-height: 1.2; text-align: left; overflow: hidden; overflow-wrap: anywhere; border: 1px solid #fff; }
 .libre .seance { height: 32px; }
-.colonne .seance { position: absolute; top: calc(var(--de) * var(--heure)); height: calc(var(--duree) * var(--heure)); display: flex; align-items: flex-start; }
+.colonne .seance { position: absolute; top: calc(var(--de) * var(--heure)); height: calc(var(--duree) * var(--heure)); display: flex; flex-direction: column; align-items: flex-start; }
+.seance small { font-size: .6rem; }
 .seance.moi { background: #CFDEFA; color: #0E3F9E; }
 .seance.autre { background: #FBD0E1; color: #8A1A4B; }
 .seance.ensemble { background: linear-gradient(90deg, #CFDEFA, #FBD0E1); color: var(--encre); }
