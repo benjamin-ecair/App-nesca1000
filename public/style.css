@@ -39,7 +39,7 @@ textarea { min-height: 9rem; resize: vertical; }
 .contenu { max-width: 640px; margin: auto; padding: 4px 16px calc(100px + env(safe-area-inset-bottom)); display: grid; gap: 16px; align-content: start; }
 .contenu > * { min-width: 0; }
 .onglets { position: fixed; inset: auto 0 0; z-index: 5; display: flex; overflow-x: auto; background: #fff; border-top: 1px solid var(--trait); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-.onglets a { flex: 1 0 72px; display: grid; justify-items: center; gap: 2px; padding: 6px; border-radius: 12px; font-size: .76rem; color: var(--gris); text-decoration: none; }
+.onglets a { flex: 1 0 56px; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; font-size: .74rem; color: var(--gris); text-decoration: none; }
 .onglets a[aria-current] { color: var(--bleu); font-weight: 600; }
 .onglets a[aria-current] .icone { stroke: var(--rose); }
 
@@ -83,6 +83,11 @@ textarea { min-height: 9rem; resize: vertical; }
 .ressenti small { font-size: .78rem; color: var(--gris); }
 .ressenti input:checked + span { background: var(--rose-pale); border-color: var(--rose); }
 .ressenti input:focus-visible + span { outline: 3px solid var(--rose); }
+
+.applis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.appli { display: grid; justify-items: center; gap: 4px; padding: 20px 10px; text-align: center; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--trait); border-radius: 16px; }
+.appli:active { background: var(--rose-pale); border-color: var(--rose); }
+.appli .rond { width: 56px; height: 56px; margin-bottom: 6px; }
 
 .carte { display: grid; gap: 8px; text-align: left; width: 100%; padding: 16px; background: #fff; border: 1px solid var(--trait); border-radius: 16px; }
 .carte p { white-space: pre-line; overflow-wrap: anywhere; color: var(--gris); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

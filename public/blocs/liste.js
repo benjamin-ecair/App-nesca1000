@@ -6,5 +6,6 @@ import travaux from './travaux.js';
 import entrainement from './entrainement.js';
 import guides from './guides.js';
 import notes from './notes.js';
+import home from './home.js';
 
-export default [courses, travaux, entrainement, guides, notes];
+export default [courses, travaux, entrainement, guides, notes, home];

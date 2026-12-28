@@ -94,6 +94,13 @@ test('entraînements : le même document d’agenda se complète sans conflit, l
   if (d.data().heurePerso !== '18:30') throw new Error("l'heure choisie a été perdue");
   await assertFails(getDoc(doc(base(X), 'entrainements', 'agenda_1')));
 });
+test('raccourcis : partagés visibles par les deux, privés par leur auteur seulement', async () => {
+  await assertSucceeds(setDoc(doc(base(A), 'raccourcis', 'commun'), element(A, [A, B])));
+  await assertSucceeds(setDoc(doc(base(A), 'raccourcis', 'prive'), element(A, [A])));
+  await assertSucceeds(getDoc(doc(base(B), 'raccourcis', 'commun')));
+  await assertFails(getDoc(doc(base(B), 'raccourcis', 'prive')));
+  await assertFails(getDoc(doc(base(X), 'raccourcis', 'commun')));
+});
 test('liste des membres non modifiable, collections inconnues refusées', async () => {
   const db = base(A);
   await assertSucceeds(getDocs(collection(db, 'membres')));
