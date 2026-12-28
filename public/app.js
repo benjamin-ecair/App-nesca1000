@@ -80,7 +80,7 @@ function afficherAppli() {
       h('button', { class: 'rond clair', 'aria-label': 'Mon compte', onclick: ouvrirCompte }, icone('profil'))),
     contenu,
     h('nav', { class: 'onglets' }, blocs.map((b) =>
-      h('a', { href: '#' + b.id, 'aria-current': b === bloc ? 'page' : null }, icone(b.icone), b.nom))));
+      h('a', { href: '#' + b.id, 'aria-current': b === bloc ? 'page' : null }, icone(b.icone), b.court || b.nom))));
   scrollTo(0, 0);
   const autre = membres.find((m) => m.email !== moi)?.prenom || "l'autre personne";
   const arreter = bloc.monter(contenu, {

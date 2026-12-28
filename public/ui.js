@@ -20,6 +20,7 @@ const TRACES = {
   retour: 'M15 5l-7 7 7 7',
   courses: 'M3 4h2.5l2 11h10l2-8H6.5M9 20h.01M16 20h.01',
   travaux: 'M14 6a4 4 0 0 1 5-3l-2.5 2.5 2 2L21 5a4 4 0 0 1-5.5 5L8 17.5A2 2 0 0 1 5 14.5L13 8',
+  entrainement: 'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',
   guides: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14',
   notes: 'M6 3h9l4 4v14H6ZM9 11h7M9 15h7',
 };

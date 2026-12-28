@@ -85,6 +85,15 @@ test('création : auteur et accès honnêtes seulement', async () => {
   await assertFails(setDoc(doc(db, 'courses', '5'), element(A, [A, X])));
   await assertFails(setDoc(doc(db, 'courses', '6'), { auteur: A }));
 });
+test('entraînements : le même document d’agenda se complète sans conflit, les inconnus sont refusés', async () => {
+  const seance = { titre: 'Footing', pour: [A], auteur: A, acces: [A, B] };
+  await assertSucceeds(setDoc(doc(base(A), 'entrainements', 'agenda_1'), seance, { merge: true }));
+  await assertSucceeds(updateDoc(doc(base(B), 'entrainements', 'agenda_1'), { heurePerso: '18:30' }));
+  await assertSucceeds(setDoc(doc(base(A), 'entrainements', 'agenda_1'), { ...seance, titre: 'Côtes' }, { merge: true }));
+  const d = await getDoc(doc(base(A), 'entrainements', 'agenda_1'));
+  if (d.data().heurePerso !== '18:30') throw new Error("l'heure choisie a été perdue");
+  await assertFails(getDoc(doc(base(X), 'entrainements', 'agenda_1')));
+});
 test('liste des membres non modifiable, collections inconnues refusées', async () => {
   const db = base(A);
   await assertSucceeds(getDocs(collection(db, 'membres')));

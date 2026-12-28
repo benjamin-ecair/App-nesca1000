@@ -48,6 +48,7 @@ export const toutEnvoye = () => Promise.race([
 ]);
 export async function deconnexion() {
   await signOut(auth);
+  localStorage.clear();
   await terminate(db);
   await clearIndexedDbPersistence(db).catch(() => {});
   location.reload();
@@ -85,6 +86,8 @@ export function ouvrirCollection(nom, moi, membres) {
       envoyer(setDoc(ref, { ...donnees, auteur: moi, acces: acces(partage), cree: Date.now() }));
       return ref.id;
     },
+    // Crée ou complète un document sans toucher aux champs non cités.
+    fusionner: (id, champs) => envoyer(setDoc(doc(col, id), { ...champs, auteur: moi, acces: acces(true) }, { merge: true })),
     modifier: (id, champs) => envoyer(updateDoc(doc(col, id), champs)),
     supprimer: (id) => envoyer(deleteDoc(doc(col, id))),
     modifierLot(ids, champs) {

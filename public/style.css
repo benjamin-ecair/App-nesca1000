@@ -65,6 +65,25 @@ textarea { min-height: 9rem; resize: vertical; }
 .pastille.retard, .pastille.prive { background: var(--rose-pale); color: var(--rose-fonce); }
 .actions { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center; }
 
+.semaine { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.semaine .dates { flex: 1; min-height: 44px; padding: 4px; font-weight: 600; font-size: .95rem; }
+.fleche { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; color: var(--bleu); }
+.jour header { display: flex; justify-content: space-between; align-items: center; }
+.jour h2 { margin-bottom: 0; }
+.jour .lien { font-size: .9rem; }
+.jour.aujourdhui h2 { color: var(--rose-fonce); }
+.pastille.autre { background: var(--rose-pale); color: var(--rose-fonce); }
+.resume { margin: -4px 4px 6px; }
+.programme { white-space: pre-line; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 12px 14px; }
+.ressenti { border: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ressenti legend { font-size: .88rem; color: var(--gris); margin-bottom: 6px; }
+.ressenti input { position: absolute; opacity: 0; min-height: 0; width: 1px; height: 1px; padding: 0; }
+.ressenti label { position: relative; }
+.ressenti label span { display: grid; justify-items: center; padding: 6px 0; font-size: 1.5rem; line-height: 1.25; background: #fff; border: 1px solid var(--trait); border-radius: 12px; }
+.ressenti small { font-size: .78rem; color: var(--gris); }
+.ressenti input:checked + span { background: var(--rose-pale); border-color: var(--rose); }
+.ressenti input:focus-visible + span { outline: 3px solid var(--rose); }
+
 .carte { display: grid; gap: 8px; text-align: left; width: 100%; padding: 16px; background: #fff; border: 1px solid var(--trait); border-radius: 16px; }
 .carte p { white-space: pre-line; overflow-wrap: anywhere; color: var(--gris); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

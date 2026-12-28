@@ -6,7 +6,7 @@ service cloud.firestore {
 
     // Les collections utilisées par les blocs. Nouveau bloc = un nom à ajouter ici.
     function blocConnu(bloc) {
-      return bloc in ['courses', 'travaux', 'guides', 'notes'];
+      return bloc in ['courses', 'travaux', 'entrainements', 'guides', 'notes'];
     }
 
     function moi() {
