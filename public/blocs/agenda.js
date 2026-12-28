@@ -8,6 +8,9 @@ export const lienValide = (lien) => /^https:\/\/script\.google\.com\/macros\/s\/
 export const relier = (lien) => localStorage.setItem(LIEN, lien);
 export const delier = () => [LIEN, DERNIERE].forEach((k) => localStorage.removeItem(k));
 
+// Ces événements ne sont pas des séances.
+export const horsSport = (titre) => /^\s*\[(note|disponible|indisponible)\]/i.test(titre);
+
 // Google renvoie parfois la description en HTML : on n'en garde que le texte.
 function enTexte(html) {
   if (!/<\w/.test(html)) return html.trim();
@@ -44,7 +47,7 @@ export async function lireProgramme(du, au) {
   }
   if (!Array.isArray(r.seances)) throw new Error(`Agenda : ${r.erreur || 'réponse inattendue'}`);
   localStorage.setItem(DERNIERE, Date.now());
-  return r.seances.filter((s) => s.date >= du && s.date <= au).map((s) => ({ ...s, detail: enTexte(s.detail) })).map((s) => ({
+  return r.seances.filter((s) => s.date >= du && s.date <= au && !horsSport(s.titre)).map((s) => ({ ...s, detail: enTexte(s.detail) })).map((s) => ({
     id: `agenda_${s.id.replace(/[^\w-]/g, '_')}`,
     source: 'agenda',
     titre: s.titre || 'Entraînement',

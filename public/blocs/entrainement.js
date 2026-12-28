@@ -178,7 +178,7 @@ function monter(el, { collection, moi, membres }) {
     });
     return li;
   };
-  const visibles = () => tous.filter((e) => vue === 'tous' || e.pour.includes(vue));
+  const visibles = () => tous.filter((e) => (vue === 'tous' || e.pour.includes(vue)) && !(e.source === 'agenda' && agenda.horsSport(e.titre)));
 
   function dessinerSemaine() {
     const aujourdhui = jour(new Date());

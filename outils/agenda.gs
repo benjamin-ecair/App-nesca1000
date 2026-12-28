@@ -4,7 +4,7 @@
 // L'adresse obtenue donne accès à ces séances : ne la partagez pas.
 
 const AGENDA = 'Nolio'; // le nom de l'agenda, ou une partie (un agenda ajouté par lien porte l'adresse du lien)
-const SANS = ['[Disponible]', '[Indisponible]']; // les événements dont le titre commence ainsi sont ignorés
+const SANS = ['[Disponible]', '[Indisponible]', '[Note]']; // les événements dont le titre commence ainsi sont ignorés
 
 function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify(lire(e.parameter)))
