@@ -30,6 +30,7 @@ function monter(el, { collection, moi, membres }) {
   let vue = localStorage.getItem(VUE);
   if (!membres.some((m) => m.email === vue)) vue = 'tous';
   let mode = 'semaine'; // ou 'calendrier', 'historique'
+  let parMois = false; // calendrier : grille horaire de la semaine, ou mois entier
   let debut = lundi(jour(new Date())); // premier jour de la semaine affichée
   let mois = jour(new Date()).slice(0, 7); // mois affiché dans le calendrier, AAAA-MM
   let occupe = false;
@@ -174,7 +175,7 @@ function monter(el, { collection, moi, membres }) {
     afficher();
     zone.querySelector(`[data-date="${date}"]`)?.scrollIntoView({ block: 'center' });
   }
-  function dessinerCalendrier() {
+  function dessinerMois() {
     const aujourdhui = jour(new Date());
     const parJour = new Map();
     visibles().sort(parHeure).forEach((e) => parJour.set(e.date, [...(parJour.get(e.date) || []), e]));
@@ -191,11 +192,67 @@ function monter(el, { collection, moi, membres }) {
       seances.slice(0, 3).map((e) => h('span', { class: `barre ${couleur(e)}${e.fait ? ' faite' : ''}` }, e.titre)),
       seances.length > 3 && h('span', { class: 'reste' }, `+${seances.length - 3}`)));
     }
-    const legende = [['moi', prenom(moi)], ...personnes.filter((p) => p.email !== moi).map((p) => ['autre', p.prenom]), ['ensemble', 'Ensemble']];
     return [
       h('div', { class: 'calendrier' }, ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => h('span', { class: 'entete-jour', 'aria-hidden': 'true' }, j)), cases),
-      h('p', { class: 'legende' }, legende.map(([c, t]) => h('span', {}, h('i', { class: `barre ${c}` }), t)), h('span', {}, 'Pâle : fait')),
+      dessinerLegende(),
     ];
+  }
+
+  function dessinerLegende() {
+    const legende = [['moi', prenom(moi)], ...personnes.filter((p) => p.email !== moi).map((p) => ['autre', p.prenom]), ['ensemble', 'Ensemble']];
+    return h('p', { class: 'legende' }, legende.map(([c, t]) => h('span', {}, h('i', { class: `barre ${c}` }), t)), h('span', {}, 'Pâle : fait'));
+  }
+
+  // Semaine en grille : une colonne par jour, chaque séance placée à son heure.
+  const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+  // Séances qui se chevauchent : côte à côte dans la colonne.
+  function placer(seances) {
+    const places = seances.map((e) => {
+      const de = minutes(heure(e));
+      return { e, de, a: Math.min(de + Math.max(e.duree || 60, 30), 1440) };
+    });
+    let groupe = [], fin = -1;
+    const clore = () => { const n = Math.max(0, ...groupe.map((x) => x.rang + 1)); groupe.forEach((x) => { x.sur = n; }); groupe = []; };
+    for (const x of places) {
+      if (x.de >= fin) { clore(); fin = -1; }
+      const pris = groupe.filter((y) => y.a > x.de).map((y) => y.rang);
+      x.rang = 0;
+      while (pris.includes(x.rang)) x.rang += 1;
+      groupe.push(x);
+      fin = Math.max(fin, x.a);
+    }
+    clore();
+    return places;
+  }
+  function dessinerGrille() {
+    const aujourdhui = jour(new Date());
+    const jours = Array.from({ length: 7 }, (_, i) => {
+      const date = plus(debut, i);
+      const seances = visibles().filter((e) => e.date === date).sort(parHeure);
+      return { date, sansHeure: seances.filter((e) => !heure(e)), places: placer(seances.filter(heure)) };
+    });
+    const toutes = jours.flatMap((j) => j.places);
+    const de = Math.min(7, ...toutes.map((x) => Math.floor(x.de / 60)));
+    const a = Math.max(21, ...toutes.map((x) => Math.ceil(x.a / 60)));
+    const bloc = (e, style, serre) => h('button', {
+      type: 'button', class: `seance ${couleur(e)}${e.fait ? ' faite' : ''}${serre ? ' serree' : ''}`, style,
+      'aria-label': [ecrire(e.date, { weekday: 'long', day: 'numeric' }), heure(e) || 'sans heure', e.titre, e.pour.map(prenom).join(' et ')].join(', '),
+      onclick: () => editer(e),
+    }, e.titre);
+    const marque = (date) => (date === aujourdhui ? ' aujourdhui' : '');
+    return [
+      h('div', { class: 'grille' },
+        h('span', {}), jours.map(({ date }) => h('button', {
+          type: 'button', class: 'tete' + marque(date), 'aria-label': `Détail du ${ecrire(date, { weekday: 'long', day: 'numeric', month: 'long' })}`, onclick: () => ouvrirJour(date),
+        }, ecrire(date, { weekday: 'narrow' }), h('span', { class: 'numero' }, String(Number(date.slice(8)))))),
+        jours.some((j) => j.sansHeure.length) && [h('span', { class: 'heure-libre' }, 'Sans heure'),
+          jours.map((j) => h('div', { class: 'libre' + marque(j.date) }, j.sansHeure.map((e) => bloc(e))))],
+        h('div', { class: 'heures', style: `--n:${a - de}` }, Array.from({ length: a - de }, (_, i) => h('span', {}, `${de + i}h`))),
+        jours.map((j) => h('div', { class: 'colonne' + marque(j.date), style: `--n:${a - de}` }, j.places.map((x) =>
+          bloc(x.e, `--de:${(x.de - de * 60) / 60};--duree:${(x.a - x.de) / 60};left:${(100 * x.rang) / x.sur}%;width:${100 / x.sur}%`, x.sur > 1))))),
+      jours.some((j) => j.sansHeure.length) && h('p', { class: 'discret' }, 'Touchez une séance sans heure pour choisir son heure de début.'),
+      dessinerLegende(),
+    ].filter(Boolean);
   }
 
   function dessinerHistorique() {
@@ -224,9 +281,8 @@ function monter(el, { collection, moi, membres }) {
       h('button', {
         type: 'button', 'aria-pressed': String(mode === v),
         onclick: () => {
-          // Le calendrier s'ouvre sur le mois de la semaine regardée.
-          if (v === 'calendrier' && mode === 'semaine') mois = (debut === actuelle ? jour(new Date()) : plus(debut, 3)).slice(0, 7);
           mode = v;
+          parMois = false;
           afficher();
         },
       }, t)));
@@ -238,15 +294,25 @@ function monter(el, { collection, moi, membres }) {
       h('button', { class: 'fleche', 'aria-label': `${periode} suivant${periode === 'Semaine' ? 'e' : ''}`, onclick: () => { apres(); afficher(); } }, '›'),
     ];
     barre.hidden = mode === 'historique';
-    if (mode === 'semaine') {
+    // Du mois à la semaine et retour, on reste sur la période regardée.
+    const moisDe = (l) => (l === actuelle ? jour(new Date()) : plus(l, 3)).slice(0, 7);
+    const basculer = mode === 'calendrier' && h('button', {
+      class: 'lien', onclick: () => {
+        parMois = !parMois;
+        if (parMois) mois = moisDe(debut);
+        else if (moisDe(debut) !== mois) debut = mois === jour(new Date()).slice(0, 7) ? actuelle : lundi(`${mois}-01`);
+        afficher();
+      },
+    }, parMois ? 'Semaine' : 'Mois');
+    if (mode === 'semaine' || (mode === 'calendrier' && !parMois)) {
       barre.replaceChildren(...navigation('Semaine', () => { debut = plus(debut, -7); },
-        debut === actuelle ? `Cette semaine, ${semaine(debut)}` : semaine(debut), () => { debut = actuelle; }, () => { debut = plus(debut, 7); }));
+        debut === actuelle && !basculer ? `Cette semaine, ${semaine(debut)}` : semaine(debut), () => { debut = actuelle; }, () => { debut = plus(debut, 7); }), ...(basculer ? [basculer] : []));
     } else if (mode === 'calendrier') {
       const nom = ecrire(`${mois}-01`, { month: 'long', year: 'numeric' });
       barre.replaceChildren(...navigation('Mois', () => { mois = plus(`${mois}-01`, -1).slice(0, 7); },
-        nom[0].toUpperCase() + nom.slice(1), () => { mois = jour(new Date()).slice(0, 7); }, () => { mois = plus(`${mois}-28`, 4).slice(0, 7); }));
+        nom[0].toUpperCase() + nom.slice(1), () => { mois = jour(new Date()).slice(0, 7); }, () => { mois = plus(`${mois}-28`, 4).slice(0, 7); }), basculer);
     }
-    if (charge) zone.replaceChildren(...{ semaine: dessinerSemaine, calendrier: dessinerCalendrier, historique: dessinerHistorique }[mode]());
+    if (charge) zone.replaceChildren(...{ semaine: dessinerSemaine, calendrier: parMois ? dessinerMois : dessinerGrille, historique: dessinerHistorique }[mode]());
   }
 
   afficher();

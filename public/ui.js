@@ -9,7 +9,7 @@ export function h(balise, props = {}, ...enfants) {
     else if (k in el && k !== 'list' && k !== 'form') el[k] = v;
     else el.setAttribute(k === 'className' ? 'class' : k, v === true ? '' : v);
   }
-  el.append(...enfants.flat().filter((e) => e != null && e !== false));
+  el.append(...enfants.flat(Infinity).filter((e) => e != null && e !== false));
   return el;
 }
 

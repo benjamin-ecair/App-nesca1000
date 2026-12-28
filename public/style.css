@@ -71,6 +71,24 @@ textarea { min-height: 9rem; resize: vertical; }
 .bascule { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: var(--bleu-pale); }
 .bascule button { min-height: 40px; border-radius: 10px; font-size: .92rem; color: var(--gris); }
 .bascule button[aria-pressed=true] { background: #fff; color: var(--bleu); font-weight: 600; }
+.grille { --heure: 32px; display: grid; grid-template-columns: 30px repeat(7, minmax(0, 1fr)); background: #fff; border: 1px solid var(--trait); border-radius: 16px; overflow: hidden; }
+.tete { display: grid; justify-items: center; gap: 1px; padding: 6px 0; font-size: .78rem; color: var(--gris); }
+.tete .numero { color: var(--encre); font-size: .85rem; }
+.tete.aujourdhui .numero { background: var(--bleu); color: #fff; font-weight: 600; }
+.heure-libre { font-size: .6rem; line-height: 1.2; color: var(--gris); padding: 5px 2px; text-align: center; border-top: 1px solid var(--trait); }
+.libre { display: grid; gap: 2px; align-content: start; padding: 3px 1px; border: solid var(--trait); border-width: 1px 0 0 1px; }
+.heures, .colonne { position: relative; height: calc(var(--n) * var(--heure)); border-top: 1px solid var(--trait); }
+.heures span { display: block; height: var(--heure); padding: 1px 3px 0 0; text-align: right; font-size: .66rem; line-height: 1; color: var(--gris); }
+.colonne { border-left: 1px solid var(--trait); background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--heure) - 1px), #EDF1F9 calc(var(--heure) - 1px) var(--heure)); }
+.colonne.aujourdhui, .libre.aujourdhui { background-color: #F3F7FF; }
+.seance { min-width: 0; padding: 2px 3px; border-radius: 5px; font-size: .66rem; line-height: 1.2; text-align: left; overflow: hidden; overflow-wrap: anywhere; border: 1px solid #fff; }
+.libre .seance { height: 32px; }
+.colonne .seance { position: absolute; top: calc(var(--de) * var(--heure)); height: calc(var(--duree) * var(--heure)); display: flex; align-items: flex-start; }
+.seance.moi { background: #CFDEFA; color: #0E3F9E; }
+.seance.autre { background: #FBD0E1; color: #8A1A4B; }
+.seance.ensemble { background: linear-gradient(90deg, #CFDEFA, #FBD0E1); color: var(--encre); }
+.seance.serree { white-space: nowrap; padding: 2px 1px; }
+.seance.faite { opacity: .5; }
 .calendrier { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--trait); border: 1px solid var(--trait); border-radius: 16px; overflow: hidden; }
 .entete-jour { background: #fff; text-align: center; font-size: .78rem; color: var(--gris); padding: 6px 0; }
 .case-jour { min-height: 74px; padding: 4px 3px; background: #fff; display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; }
