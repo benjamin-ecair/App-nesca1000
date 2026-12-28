@@ -8,14 +8,22 @@ function lirePaquet(texte) {
   const paquet = texte.match(/[?&]id=([\w.]+)/)?.[1] || texte;
   return /^\w+(\.\w+)+$/.test(paquet) ? paquet : null;
 }
-const lienSur = (texte) => /^https:\/\/[^\s]+$/.test(texte);
+// https://… ou le lien propre à une appli (exemple://…), jamais un lien qui exécute du code ou lit un fichier.
+const lienSur = (texte) => /^[a-z][a-z0-9+.-]*:\/\/[^\s#;]*$/i.test(texte)
+  && !/^(javascript|data|vbscript|file|blob|content|intent|http):/i.test(texte);
 
 function lien(r) {
-  if (r.android && /Android/.test(navigator.userAgent)) {
-    // Ouvre l'appli ; si Android refuse ou si elle est absente, Chrome affiche sa fiche Google Play.
-    return { href: `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${r.android};end` };
+  if (/Android/.test(navigator.userAgent) && (r.android || r.androidLien)) {
+    const paquet = r.android ? `package=${r.android};` : '';
+    if (r.androidLien) {
+      const [schema, reste] = r.androidLien.split(/:(.*)/);
+      return { href: `intent:${reste}#Intent;scheme=${schema};${paquet}end` };
+    }
+    // Sans lien direct, Android refuse d'ouvrir l'appli : Chrome affiche sa fiche Google Play.
+    return { href: `https://play.google.com/store/apps/details?id=${r.android}` };
   }
-  return { href: r.iphone || `https://play.google.com/store/apps/details?id=${r.android}`, target: '_blank', rel: 'noopener' };
+  const href = r.iphone || `https://play.google.com/store/apps/details?id=${r.android}`;
+  return { href, ...(href.startsWith('https:') && { target: '_blank', rel: 'noopener' }) };
 }
 
 function monter(el, { collection, moi, autre }) {
@@ -31,13 +39,15 @@ function monter(el, { collection, moi, autre }) {
     champ('Nom', h('input', { name: 'nom', value: saisie?.nom || '', required: true })),
     champ('Icône', choix('icone', ICONES, saisie?.icone || 'home')),
     champ('Android : lien Google Play', h('input', { name: 'android', value: saisie?.android || '', autocomplete: 'off', autocapitalize: 'off' })),
+    champ('Android : lien direct (facultatif)', h('input', { name: 'androidLien', value: saisie?.androidLien || '', placeholder: 'exemple://', autocomplete: 'off', autocapitalize: 'off' })),
     champ('iPhone : lien de l’appli ou de l’App Store', h('input', { name: 'iphone', value: saisie?.iphone || '', inputmode: 'url', autocomplete: 'off', autocapitalize: 'off' })),
     choixPartage(r ? r.acces.length > 1 : true, autre, !r || r.auteur === moi),
   ], ({ partage, ...v }) => {
     const paquet = v.android && lirePaquet(v.android);
-    const erreur = !v.android && !v.iphone ? 'Indiquez au moins un lien'
+    const erreur = !v.android && !v.androidLien && !v.iphone ? 'Indiquez au moins un lien'
       : v.android && !paquet ? 'Le lien Google Play n’est pas reconnu'
-        : v.iphone && !lienSur(v.iphone) ? 'Le lien iPhone doit commencer par https://' : '';
+        : v.androidLien && !lienSur(v.androidLien) ? 'Le lien direct Android n’est pas valable'
+          : v.iphone && !lienSur(v.iphone) ? 'Le lien iPhone n’est pas valable' : '';
     if (erreur) { editer(r, v); return toast(erreur); }
     v.android = paquet;
     if (!r) return col.ajouter(v, { partage: partage === 'oui' });
