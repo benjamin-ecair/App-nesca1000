@@ -34,7 +34,6 @@ textarea { min-height: 9rem; resize: vertical; }
 .accueil img { align-self: center; border-radius: 18px; }
 .accueil form, .fenetre form:not(.ajout) { display: grid; gap: 14px; text-align: left; }
 .accueil form { padding-top: 12px; }
-summary { color: var(--gris); padding: 10px; cursor: pointer; }
 
 .entete { display: flex; justify-content: space-between; align-items: center; max-width: 640px; margin: auto; padding: calc(14px + env(safe-area-inset-top)) 18px 10px; }
 .contenu { max-width: 640px; margin: auto; padding: 4px 16px calc(100px + env(safe-area-inset-bottom)); display: grid; gap: 16px; align-content: start; }

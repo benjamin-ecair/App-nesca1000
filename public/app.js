@@ -15,6 +15,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invitation 
 
 const MESSAGES = {
   'auth/invalid-credential': 'Adresse ou mot de passe incorrect.',
+  'auth/user-token-expired': 'Reconnectez-vous avec votre nouveau mot de passe.',
   'auth/invalid-email': "Cette adresse n'est pas valide.",
   'auth/network-request-failed': 'Pas de connexion internet.',
   'auth/too-many-requests': 'Trop d’essais. Réessayez dans quelques minutes.',
@@ -23,7 +24,6 @@ const MESSAGES = {
 };
 async function essayer(action) {
   try { return await action(); } catch (e) {
-    if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
     console.error(e);
     toast(MESSAGES[e.code] || `La connexion a échoué (${e.code || 'erreur inconnue'}).`);
   }
@@ -40,19 +40,16 @@ function ecranConnexion() {
   const email = h('input', { type: 'email', name: 'email', required: true, autocomplete: 'username' });
   const mdp = h('input', { type: 'password', name: 'mdp', required: true, autocomplete: 'current-password' });
   ecran(h('h1', {}, 'Nesca1000'),
-    h('button', { class: 'principal', onclick: () => essayer(() => D.connexionGoogle()) }, 'Continuer avec Google'),
-    h('button', { class: 'lien', onclick: () => essayer(() => D.connexionGoogle(true)) }, "La fenêtre Google ne s'ouvre pas ?"),
-    h('details', {}, h('summary', {}, 'Utiliser un mot de passe'),
-      h('form', { onsubmit: (e) => { e.preventDefault(); essayer(() => D.connexionMotDePasse(email.value.trim(), mdp.value)); } },
-        champ('Adresse e-mail', email), champ('Mot de passe', mdp),
-        h('button', { class: 'secondaire' }, 'Se connecter'),
-        h('button', {
-          type: 'button', class: 'lien',
-          onclick: () => email.reportValidity() && essayer(async () => {
-            await D.lienMotDePasse(email.value.trim());
-            toast('Si ce compte existe, un e-mail vient de partir.');
-          }),
-        }, 'Créer ou changer mon mot de passe'))),
+    h('form', { onsubmit: (e) => { e.preventDefault(); essayer(() => D.connexionMotDePasse(email.value.trim(), mdp.value)); } },
+      champ('Adresse e-mail', email), champ('Mot de passe', mdp),
+      h('button', { class: 'principal' }, 'Se connecter'),
+      h('button', {
+        type: 'button', class: 'lien',
+        onclick: () => email.reportValidity() && essayer(async () => {
+          await D.lienMotDePasse(email.value.trim());
+          toast('Si ce compte existe, un e-mail vient de partir.');
+        }),
+      }, 'Créer ou changer mon mot de passe')),
     iphone && !installee && h('p', { class: 'discret' },
       "Pour installer l'appli : bouton Partager de Safari, puis « Sur l'écran d'accueil ». Connectez-vous ensuite depuis l'icône."));
 }
@@ -110,7 +107,6 @@ function ouvrirCompte() {
 }
 
 // --- Démarrage ---
-D.retourGoogle().catch((e) => essayer(() => { throw e; }));
 D.surveillerConnexion((compte) => {
   arreterMembres();
   session = null;

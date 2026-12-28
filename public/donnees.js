@@ -1,9 +1,8 @@
 // Seul fichier qui parle à Firebase : connexion et données.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {
-  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
-  connectAuthEmulator, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
-  getRedirectResult, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut,
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence,
+  connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator,
@@ -17,13 +16,11 @@ const local = location.hostname === 'localhost';
 // Configuration publique du projet : ce n'est pas un secret.
 const app = initializeApp({
   apiKey: 'AIzaSyDhCmfVtK4IaO10XKxIz6Jxzj_AYlwhDdE',
-  // Même adresse que l'appli : indispensable pour la connexion Google sur iPhone.
   authDomain: 'appli-nesca1000.web.app',
   projectId: local ? 'demo-nesca' : 'appli-nesca1000',
 });
 const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
-  popupRedirectResolver: browserPopupRedirectResolver,
 });
 auth.languageCode = 'fr';
 const db = initializeFirestore(app, {
@@ -36,22 +33,6 @@ if (local) {
 
 // --- Connexion ---
 export const surveillerConnexion = (suite) => onAuthStateChanged(auth, suite);
-export const retourGoogle = () => getRedirectResult(auth);
-
-export async function connexionGoogle(pleinePage = false) {
-  const google = new GoogleAuthProvider();
-  google.setCustomParameters({ prompt: 'select_account' });
-  if (pleinePage) return signInWithRedirect(auth, google);
-  try {
-    await signInWithPopup(auth, google);
-  } catch (e) {
-    // Fenêtre bloquée (fréquent sur iPhone) : on passe en pleine page.
-    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) {
-      return signInWithRedirect(auth, google);
-    }
-    throw e;
-  }
-}
 export const connexionMotDePasse = (email, mdp) => signInWithEmailAndPassword(auth, email, mdp);
 export const lienMotDePasse = (email) => sendPasswordResetEmail(auth, email);
 export const verifierAdresse = () => sendEmailVerification(auth.currentUser);

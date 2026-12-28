@@ -12,7 +12,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(request.url);
   if (request.method !== 'GET') return;
   if (request.url.startsWith(SDK)) return e.respondWith(copieDAbord(request));
-  // « /__/ » sert à la connexion Google : ne jamais l'intercepter.
+  // « /__/ » est réservé à Firebase : ne jamais l'intercepter.
   if (url.origin === location.origin && !url.pathname.startsWith('/__/')) {
     e.respondWith(reseauDAbord(e, request));
   }
