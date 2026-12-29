@@ -114,6 +114,12 @@ textarea { min-height: 9rem; resize: vertical; }
 .type { gap: 8px; padding: 8px 4px 8px 12px; }
 .type input:not([type=color]) { flex: 1; min-width: 0; }
 .type input[type=color] { flex: none; width: 50px; padding: 5px; }
+.invite { color: var(--bleu); }
+.puces .puce { text-align: left; overflow-wrap: anywhere; max-width: 100%; }
+.consommable .texte { padding-left: 14px; }
+.consommable .titre { font-size: 1rem; color: var(--encre); }
+.consommable .lien { flex: none; min-width: 44px; }
+.fenetre [hidden] { display: none; }
 textarea.court { min-height: 5rem; }
 a.secondaire { text-align: center; text-decoration: none; }
 .fleche { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; color: var(--bleu); }

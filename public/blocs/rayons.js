@@ -23,6 +23,9 @@ export const normaliser = (texte) => texte.toLowerCase()
   .replace(/[^a-z0-9]+/g, ' ').trim()
   .split(' ').map((m) => (m.length > 3 ? m.replace(/[sx]$/, '') : m)).join(' ');
 
+// Nom sous lequel les habitudes d'un article sont retenues.
+export const cle = (nom) => normaliser(nom).replace(/ /g, '_') || '_';
+
 const INDEX = Object.entries(MOTS)
   .flatMap(([rayon, mots]) => mots.split(', ').map((m) => [normaliser(m), rayon]))
   .sort((a, b) => b[0].length - a[0].length);
@@ -35,7 +38,7 @@ export function trouverRayon(nom) {
 
 // « 2 kg pommes » → { quantite: '2 kg', nom: 'pommes' }
 export function lireSaisie(texte) {
-  const m = texte.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|g|l|cl|ml|x)?)\s+(?:de\s+|d['’])?(.+)$/i);
+  const m = texte.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|g|l|cl|ml|m²|m2|m|cm|mm|x)?)\s+(?:de\s+|d['’])?(.+)$/i);
   const nom = m ? m[2] : texte;
   return { quantite: m ? m[1] : '', nom: nom[0].toUpperCase() + nom.slice(1) };
 }

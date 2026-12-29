@@ -1,9 +1,8 @@
 // Liste de courses commune. Le document « reglages » garde les magasins et les habitudes.
 import { h, ligne, vide, ajoutRapide, formulaire, fenetre, confirmer, champ, choix, pastilleDate, toast } from '../ui.js';
-import { RAYONS, normaliser, trouverRayon, lireSaisie } from './rayons.js';
+import { RAYONS, cle, normaliser, trouverRayon, lireSaisie } from './rayons.js';
 
 const DEPART = { type: 'reglages', magasins: ['Carrefour', 'Leroy Merlin', 'Marché'], choisis: [], habitudes: {} };
-const cle = (nom) => normaliser(nom).replace(/ /g, '_') || '_';
 
 function monter(el, { collection }) {
   const col = collection('courses');
