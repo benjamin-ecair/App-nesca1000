@@ -28,6 +28,16 @@ export const navigation = (periode, texte, aller) => {
   ];
 };
 
+// Choix de la personne, « Les 2 » au croisement. Chacun se voit en bleu, l'autre en rose.
+export function choixPersonne(el, personnes, moi, vue, choisir) {
+  const [a, b] = personnes;
+  el.className = ['encres', a.email !== moi && 'inverse', vue !== b?.email && 'gauche', vue !== a.email && 'droite'].filter(Boolean).join(' ');
+  const boutons = [[a.email, a.prenom], ['tous', 'Les 2'], ...(b ? [[b.email, b.prenom]] : [])];
+  // Mis à jour sur place : le bouton touché garde le focus.
+  if (el.children.length !== boutons.length) el.replaceChildren(...boutons.map(([v, t]) => h('button', { type: 'button', onclick: () => choisir(v) }, t)));
+  boutons.forEach(([v], i) => el.children[i].setAttribute('aria-pressed', String(v === vue)));
+}
+
 // Les deux vues reçoivent des éléments déjà triés :
 // { date, fin (dernier jour), debut et arret ('HH:MM' ou ''), duree (minutes, si un seul jour), titre, etiquette, classe, style, ouvrir }
 

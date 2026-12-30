@@ -1,7 +1,7 @@
 // Calendrier commun : week-ends, rendez-vous… avec un code couleur réglable et partagé.
-import { h, vide, formulaire, fenetre, confirmer, champ, choix, choixPartage, ajoutRapide } from '../ui.js';
+import { h, vide, formulaire, fenetre, confirmer, champ, choix, choixPartage, ajoutRapide, icone } from '../ui.js';
 import { EFFACER } from '../donnees.js';
-import { jour, plus, lundi, ecrire, semaine, majuscule, nomMois, moisVoisin, touche, minutes, navigation, vueSemaine, vueMois } from './planning.js';
+import { jour, plus, lundi, ecrire, semaine, majuscule, nomMois, moisVoisin, touche, minutes, navigation, choixPersonne, vueSemaine, vueMois } from './planning.js';
 
 const VUE = 'calendrier-vue';
 const REGLAGES = 'reglages'; // document qui garde les types et leurs couleurs
@@ -53,11 +53,12 @@ function monter(el, { collection, moi, autre, membres }) {
   let debut = lundi(jour(new Date()));
   let mois = jour(new Date()).slice(0, 7);
 
-  const qui = h('div', { class: 'puces', role: 'group', 'aria-label': 'Personne' });
+  const qui = h('div', { role: 'group', 'aria-label': 'Personne' });
   const vues = h('div', { class: 'bascule', role: 'group', 'aria-label': 'Affichage' });
   const barre = h('div', { class: 'semaine' });
   const zone = h('div', { class: 'zone' });
-  el.append(h('button', { class: 'principal', onclick: () => editer() }, 'Nouvel événement'), qui, vues, barre, zone);
+  el.append(h('div', { class: 'qui' }, qui,
+    h('button', { class: 'rond', onclick: () => editer() }, icone('plus'), h('span', { class: 'lu' }, 'Nouvel événement'))), vues, barre, zone);
 
   // --- Types et couleurs ---
   const types = () => reglages?.types || TYPES;
@@ -161,7 +162,7 @@ function monter(el, { collection, moi, autre, membres }) {
       h('span', { class: 'titre' }, e.titre),
       h('span', { class: 'details' }, [quand(e), e.lieu].filter(Boolean).join(' · ')),
       h('span', { class: 'details' },
-        h('span', { class: 'pastille' }, e.pour.length > 1 ? 'Les 2' : prenom(e.pour[0])), typeDe(e).nom,
+        h('span', { class: `pastille ${e.pour.length > 1 ? 'ensemble' : e.pour[0] === moi ? 'moi' : 'autre'}` }, e.pour.length > 1 ? 'Les 2' : prenom(e.pour[0])), typeDe(e).nom,
         e.acces.length === 1 && h('span', { class: 'pastille prive' }, 'Privé'))));
 
   function ouvrirJour(date) {
@@ -184,8 +185,7 @@ function monter(el, { collection, moi, autre, membres }) {
   }
 
   function afficher() {
-    qui.replaceChildren(...[...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Les 2']].map(([v, t]) =>
-      h('button', { type: 'button', class: 'puce', 'aria-pressed': String(vue === v), onclick: () => { vue = v; localStorage.setItem(VUE, v); afficher(); } }, t)));
+    choixPersonne(qui, personnes, moi, vue, (v) => { vue = v; localStorage.setItem(VUE, v); afficher(); });
     const actuelle = lundi(jour(new Date()));
     const moisDe = (l) => (l === actuelle ? jour(new Date()) : plus(l, 3)).slice(0, 7);
     vues.replaceChildren(...[['mois', 'Mois'], ['semaine', 'Semaine'], ['liste', 'À venir']].map(([v, t]) =>

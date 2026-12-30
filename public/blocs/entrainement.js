@@ -2,7 +2,7 @@
 // Un entraînement concerne une personne ou les deux (« pour »), et reste visible par les deux.
 import { h, ligne, vide, formulaire, fenetre, champ, choix, toast } from '../ui.js';
 import * as agenda from './agenda.js';
-import { jour, plus, lundi, ecrire, semaine, majuscule, nomMois, moisVoisin, touche, minutes, apres, navigation, vueSemaine, vueMois } from './planning.js';
+import { jour, plus, lundi, ecrire, semaine, majuscule, nomMois, moisVoisin, touche, minutes, apres, navigation, choixPersonne, vueSemaine, vueMois } from './planning.js';
 
 const ACTIVITES = ['Course à pied', 'Vélo', 'Natation', 'Renforcement', 'Musculation', 'Yoga', 'Pilates', 'Marche', 'Randonnée', 'Étirements'];
 const HUMEURS = ['😫', '😩', '😣', '😕', '😐', '🙂', '😊', '😄', '💪', '🤩'];
@@ -34,7 +34,7 @@ function monter(el, { collection, moi, membres }) {
   let occupe = false;
   let actif = true;
 
-  const qui = h('div', { class: 'puces', role: 'group', 'aria-label': 'Personne' });
+  const qui = h('div', { role: 'group', 'aria-label': 'Personne' });
   const vues = h('div', { class: 'bascule', role: 'group', 'aria-label': 'Affichage' });
   const barre = h('div', { class: 'semaine' });
   const zone = h('div', { class: 'zone' });
@@ -161,7 +161,7 @@ function monter(el, { collection, moi, membres }) {
     const li = ligne({
       fait: e.fait, titre: [horaire(e), e.titre].filter(Boolean).join(' · '),
       details: [
-        vue === 'tous' && h('span', { class: 'pastille' + (e.pour.length === 1 && e.pour[0] !== moi ? ' autre' : '') }, e.pour.length > 1 ? 'Ensemble' : prenom(e.pour[0])),
+        vue === 'tous' && h('span', { class: `pastille ${couleur(e)}` }, e.pour.length > 1 ? 'Ensemble' : prenom(e.pour[0])),
         [dureeLisible(duree(e)), e.source === 'agenda' && 'Agenda', ...avis(e)].filter(Boolean).join(' · '),
       ],
       cocher: (fait) => col.modifier(e.id, { fait }), ouvrir: () => editer(e),
@@ -230,9 +230,7 @@ function monter(el, { collection, moi, membres }) {
   }
 
   function afficher() {
-    const puce = (texte, enfonce, onclick) => h('button', { type: 'button', class: 'puce', 'aria-pressed': String(enfonce), onclick }, texte);
-    qui.replaceChildren(...[...personnes.map((p) => [p.email, p.prenom]), ['tous', 'Les 2']].map(([v, t]) =>
-      puce(t, vue === v, () => { vue = v; localStorage.setItem(VUE, v); afficher(); })));
+    choixPersonne(qui, personnes, moi, vue, (v) => { vue = v; localStorage.setItem(VUE, v); afficher(); });
     vues.replaceChildren(...[['semaine', 'Semaine'], ['calendrier', 'Calendrier'], ['historique', 'Historique']].map(([v, t]) =>
       h('button', {
         type: 'button', 'aria-pressed': String(mode === v),
